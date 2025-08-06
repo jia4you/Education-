@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestionAI - Solve Any Problem</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: #0f0f23;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.3);
+        }
+        
+        .app-header {
+            padding: 60px 24px 30px;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .app-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .app-subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+        
+        .app-content {
+            padding: 24px;
+            height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+        
+        .subject-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+        
+        .subject-pill {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            user-select: none;
+        }
+        
+        .subject-pill:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-1px);
+        }
+        
+        .subject-pill.active {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.4);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .input-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(20px);
+        }
+        
+        .input-methods {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .input-tab {
+            flex: 1;
+            padding: 10px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+        
+        .input-tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .input-section {
+            display: none;
+        }
+        
+        .input-section.active {
+            display: block;
+        }
+        
+        .question-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            background: #fafbfc;
+            color: #333;
+            transition: border-color 0.3s ease;
+        }
+        
+        .question-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+        
+        .image-upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+            color: #666;
+            user-select: none;
+        }
+        
+        .image-upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .image-upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f2ff;
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+        
+        .upload-text {
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .upload-hint {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .image-preview {
+            margin-top: 16px;
+            position: relative;
+        }
+        
+        .preview-image {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .remove-image {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            background: rgba(0,0,0,0.7);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        
+        .remove-image:hover {
+            background: rgba(255,0,0,0.8);
+        }
+        
+        .solve-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 16px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .solve-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .solve-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .answer-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(20px);
+            border-left: 4px solid #4CAF50;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .answer-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .ai-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            margin-right: 12px;
+        }
+        
+        .answer-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .answer-content {
+            color: #444;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        
+        .answer-content h3 {
+            color: #333;
+            margin: 16px 0 8px 0;
+            font-size: 16px;
+        }
+        
+        .answer-content ul {
+            margin: 8px 0 8px 20px;
+        }
+        
+        .answer-content li {
+            margin-bottom: 4px;
+        }
+        
+        .answer-content code {
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #d73a49;
+        }
+        
+        .loading-container {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .error-card {
+            background: rgba(255, 87, 87, 0.1);
+            border: 1px solid rgba(255, 87, 87, 0.2);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            color: #ff5757;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .error-icon {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        
+        .error-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .history-section {
+            margin-top: 24px;
+        }
+        
+        .history-header {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .clear-history {
+            margin-left: auto;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.7);
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-history:hover {
+            background: rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .history-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .history-question {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .history-answer {
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.4;
+        }
+        
+        .history-meta {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .rate-limit-warning {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            text-align: center;
+            margin-top: 12px;
+            padding: 8px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #667eea;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-button:hover {
+            background: rgba(102, 126, 234, 0.2);
+        }
+        
+        .typing-indicator {
+            display: inline-block;
+            animation: typing 1.5s infinite;
+        }
+        
+        @keyframes typing {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+        
+        @media (max-width: 480px) {
+            .app-container {
+                max-width: 100%;
+                border-radius: 0;
+            }
+            .app-header {
+                padding: 50px 20px 25px;
+            }
+            .app-content {
+                padding: 20px;
+            }
+            .subject-pills {
+                gap: 6px;
+            }
+            .subject-pill {
+                font-size: 11px;
+                padding: 6px 12px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: radial-gradient(circle at center, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            }
+            .app-container {
+                border-radius: 24px;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            }
+        }
+        
+        .app-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .app-content::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+        }
+        
+        .app-content::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <div class="app-title">🧠 QuestionAI</div>
+            <div class="app-subtitle">Solve problems with text & images</div>
+        </div>
+        <div class="app-content">
+            <!-- Subject Selection -->
+            <div class="subject-pills">
+                <div class="subject-pill active" data-subject="general">📚 General</div>
+                <div class="subject-pill" data-subject="math">🔢 Math</div>
+                <div class="subject-pill" data-subject="physics">⚛️ Physics</div>
+                <div class="subject-pill" data-subject="chemistry">🧪 Chemistry</div>
+                <div class="subject-pill" data-subject="biology">🧬 Biology</div>
+                <div class="subject-pill" data-subject="hindi">🇮🇳 Hindi</div>
+            </div>
+            
+            <!-- Input Card -->
+            <div class="input-card">
+                <div class="input-methods">
+                    <button class="input-tab active" data-tab="text">✏️ Text</button>
+                    <button class="input-tab" data-tab="image">🖼️ Image</button>
+                </div>
+                
+                <!-- Text Input Section -->
+                <div class="input-section active" id="text-section">
+                    <textarea class="question-input" id="questionInput" placeholder="Ask your question here... Examples:
+• Solve this equation: x² + 5x + 6 = 0
+• Explain photosynthesis
+• व्याकरण के नियम क्या हैं?
+• What is quantum physics?
+• Calculate the area of a circle with radius 5"></textarea>
+                </div>
+                
+                <!-- Image Input Section -->
+                <div class="input-section" id="image-section">
+                    <div class="image-upload-area" id="imageUpload">
+                        <div class="upload-icon">🖼️</div>
+                        <div class="upload-text">Upload an image to analyze</div>
+                        <div class="upload-hint">Drag & drop or click to select (JPG, PNG, GIF)</div>
+                    </div>
+                    <input type="file" class="file-input" id="fileInput" accept="image/*">
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <img class="preview-image" id="previewImg" alt="Preview">
+                        <button class="remove-image" id="removeImage">×</button>
+                    </div>
+                    <textarea class="question-input" id="imageQuestionInput" placeholder="Ask about this image... Examples:
+• Solve this math problem
+• Explain what's in this image
+• Translate this text
+• What is this diagram showing?" style="margin-top: 16px; min-height: 80px;"></textarea>
+                </div>
+                
+                <button class="solve-button" id="solveButton">
+                    <span id="solveButtonText">🚀 Solve Problem</span>
+                </button>
+                <div class="rate-limit-warning">
+                    Note: Free version has limited requests per hour
+                </div>
+            </div>
+            
+            <!-- Answer Section -->
+            <div id="answerSection"></div>
+            
+            <!-- History Section -->
+            <div class="history-section" id="historySection" style="display: none;">
+                <div class="history-header">
+                    📖 Recent Questions
+                    <button class="clear-history" id="clearHistory">Clear</button>
+                </div>
+                <div id="historyContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class QuestionAI {
+            constructor() {
+                this.currentSubject = 'general';
+                this.currentTab = 'text';
+                this.currentImage = null;
+                this.history = JSON.parse(localStorage.getItem('questionHistory') || '[]');
+                this.rateLimit = {
+                    remaining: 20,
+                    resetTime: null
+                };
+                this.isProcessing = false;
+                this.init();
+            }
+            
+            init() {
+                this.bindEvents();
+                this.loadHistory();
+                this.checkRateLimit();
+                this.showWelcomeMessage();
+            }
+            
+            showWelcomeMessage() {
+                if (this.history.length === 0) {
+                    setTimeout(() => {
+                        this.showAnswer("Welcome to QuestionAI! 🎉\n\nI can help you with:\n• Math problems and equations\n• Science concepts (Physics, Chemistry, Biology)\n• General knowledge questions\n• Hindi language and grammar\n• And much more!\n\nTry asking me something like 'Solve x² + 5x + 6 = 0' or 'Explain photosynthesis'.");
+                    }, 1000);
+                }
+            }
+            
+            bindEvents() {
+                // Subject selection
+                document.querySelectorAll('.subject-pill').forEach(pill => {
+                    pill.addEventListener('click', (e) => {
+                        if (this.isProcessing) return;
+                        
+                        document.querySelectorAll('.subject-pill').forEach(p => p.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentSubject = e.target.dataset.subject;
+                        
+                        // Add visual feedback
+                        e.target.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            e.target.style.transform = '';
+                        }, 150);
+                    });
+                });
+                
+                // Tab switching
+                document.querySelectorAll('.input-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        if (this.isProcessing) return;
+                        
+                        document.querySelectorAll('.input-tab').forEach(t => t.classList.remove('active'));
+                        document.querySelectorAll('.input-section').forEach(s => s.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentTab = e.target.dataset.tab;
+                        document.getElementById(`${this.currentTab}-section`).classList.add('active');
+                    });
+                });
+                
+                // Image upload events
+                this.setupImageUpload();
+                
+                // Solve button
+                document.getElementById('solveButton').addEventListener('click', () => {
+                    this.solveQuestion();
+                });
+                
+                // Keyboard shortcuts
+                document.getElementById('questionInput').addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 'Enter') this.solveQuestion();
+                });
+                
+                document.getElementById('imageQuestionInput').addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 'Enter') this.solveQuestion();
+                });
+                
+                // Clear history
+                document.getElementById('clearHistory').addEventListener('click', () => {
+                    this.clearHistory();
+                });
+                
+                // Auto-resize textareas
+                document.querySelectorAll('.question-input').forEach(textarea => {
+                    textarea.addEventListener('input', () => {
+                        textarea.style.height = 'auto';
+                        textarea.style.height = textarea.scrollHeight + 'px';
+                    });
+                });
+            }
+            
+            setupImageUpload() {
+                const imageUpload = document.getElementById('imageUpload');
+                const fileInput = document.getElementById('fileInput');
+                
+                imageUpload.addEventListener('click', () => fileInput.click());
+                
+                imageUpload.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    imageUpload.classList.add('dragover');
+                });
+                
+                imageUpload.addEventListener('dragleave', (e) => {
+                    if (!imageUpload.contains(e.relatedTarget)) {
+                        imageUpload.classList.remove('dragover');
+                    }
+                });
+                
+                imageUpload.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    imageUpload.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) this.handleImageSelect(files[0]);
+                });
+                
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        this.handleImageSelect(e.target.files[0]);
+                    }
+                });
+                
+                document.getElementById('removeImage').addEventListener('click', () => {
+                    this.removeImage();
+                });
+            }
+            
+            handleImageSelect(file) {
+                if (!file.type.startsWith('image/')) {
+                    this.showError('Please select a valid image file (JPEG, PNG, GIF, etc.)');
+                    return;
+                }
+                
+                if (file.size > 10 * 1024 * 1024) {
+                    this.showError('Image size should be less than 10MB for better performance.');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.currentImage = {
+                        data: e.target.result,
+                        name: file.name,
+                        size: file.size
+                    };
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                    document.getElementById('imageUpload').style.display = 'none';
+                };
+                reader.onerror = () => {
+                    this.showError('Error reading image file. Please try another image.');
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            removeImage() {
+                this.currentImage = null;
+                document.getElementById('imagePreview').style.display = 'none';
+                document.getElementById('imageUpload').style.display = 'block';
+                document.getElementById('fileInput').value = '';
+            }
+            
+            checkRateLimit() {
+                const storedLimit = localStorage.getItem('rateLimit');
+                if (storedLimit) {
+                    const { remaining, resetTime } = JSON.parse(storedLimit);
+                    this.rateLimit.remaining = remaining;
+                    this.rateLimit.resetTime = resetTime ? new Date(resetTime) : null;
+                    
+                    if (this.rateLimit.resetTime && new Date() > this.rateLimit.resetTime) {
+                        this.rateLimit.remaining = 20;
+                        this.rateLimit.resetTime = null;
+                        localStorage.removeItem('rateLimit');
+                    }
+                }
+            }
+            
+            updateRateLimit() {
+                this.rateLimit.remaining = Math.max(0, this.rateLimit.remaining - 1);
+                
+                if (this.rateLimit.remaining <= 0 && !this.rateLimit.resetTime) {
+                    this.rateLimit.resetTime = new Date(Date.now() + 60 * 60 * 1000);
+                }
+                
+                localStorage.setItem('rateLimit', JSON.stringify({
+                    remaining: this.rateLimit.remaining,
+                    resetTime: this.rateLimit.resetTime
+                }));
+            }
+            
+            async solveQuestion() {
+                if (this.isProcessing) return;
+                
+                if (this.rateLimit.remaining <= 0) {
+                    const resetTime = new Date(this.rateLimit.resetTime).toLocaleTimeString();
+                    this.showError(`You've reached the request limit. Please try again after ${resetTime}`);
+                    return;
+                }
+                
+                const textInput = document.getElementById('questionInput').value.trim();
+                const imageTextInput = document.getElementById('imageQuestionInput').value.trim();
+                
+                let question = '';
+                let hasImage = false;
+                
+                if (this.currentTab === 'text') {
+                    if (!textInput) {
+                        this.showError('Please enter a question!');
+                        document.getElementById('questionInput').focus();
+                        return;
+                    }
+                    question = textInput;
+                } else {
+                    if (!this.currentImage && !imageTextInput) {
+                        this.showError('Please upload an image or enter a question!');
+                        return;
+                    }
+                    question = imageTextInput || 'Analyze this image and explain what you see.';
+                    hasImage = !!this.currentImage;
+                }
+                
+                this.isProcessing = true;
+                const solveButton = document.getElementById('solveButton');
+                const buttonText = document.getElementById('solveButtonText');
+                
+                solveButton.disabled = true;
+                buttonText.innerHTML = '<span class="typing-indicator">🤔 Thinking...</span>';
+                this.showLoading();
+                
+                // Simulate realistic processing time
+                const processingTime = 1000 + Math.random() * 2000;
+                
+                setTimeout(() => {
+                    try {
+                        const answer = this.generateAnswer(question, hasImage);
+                        this.showAnswer(answer);
+                        this.addToHistory(question, answer, hasImage);
+                        this.updateRateLimit();
+                        
+                        // Clear input after successful processing
+                        if (this.currentTab === 'text') {
+                            document.getElementById('questionInput').value = '';
+                        } else {
+                            document.getElementById('imageQuestionInput').value = '';
+                            if (this.currentImage) {
+                                this.removeImage();
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        this.showError('Failed to generate answer. Please try again.');
+                    } finally {
+                        this.isProcessing = false;
+                        solveButton.disabled = false;
+                        buttonText.textContent = '🚀 Solve Problem';
+                    }
+                }, processingTime);
+            }
+            
+            generateAnswer(question, hasImage) {
+                if (hasImage) {
+                    return this.generateImageAnswer(question);
+                }
+                
+                const knowledgeBase = {
+                    math: {
+                        patterns: [
+                            {
+                                regex: /solve\s+(?:this\s+)?equation:?\s*(.+?)(?:\s*=\s*0|$)/i,
+                                response: (match) => {
+                                    const equation = match[1].trim();
+                                    return this.solveMathEquation(equation);
+                                }
+                            },
+                            {
+                                regex: /(?:calculate|find)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?(circle|triangle|rectangle|square)(?:\s+with\s+(.+))?/i,
+                                response: (match) => {
+                                    const shape = match[1].toLowerCase();
+                                    const params = match[2] || '';
+                                    return this.calculateArea(shape, params);
+                                }
+                            },
+                            {
+                                regex: /(?:what\s+is|calculate)\s+(\d+)\s*\+\s*(\d+)/i,
+                                response: (match) => {
+                                    const a = parseInt(match[1]);
+                                    const b = parseInt(match[2]);
+                                    return `${a} + ${b} = ${a + b}`;
+                                }
+                            },
+                            {
+                                regex: /(?:what\s+is|calculate)\s+(\d+)\s*[\*×]\s*(\d+)/i,
+                                response: (match) => {
+                                    const a = parseInt(match[1]);
+                                    const b = parseInt(match[2]);
+                                    return `${a} × ${b} = ${a * b}`;
+                                }
+                            },
+                            {
+                                regex: /(?:derivative|differentiate)\s+(.+)/i,
+                                response: (match) => {
+                                    return this.calculateDerivative(match[1]);
+                                }
+                            }
+                        ],
+                        default: "I can help with various math problems:\n\n• **Solving equations**: 'Solve x² + 5x + 6 = 0'\n• **Area calculations**: 'Calculate area of circle with radius 5'\n• **Basic arithmetic**: '25 + 17', '8 × 7'\n• **Derivatives**: 'Derivative of x²'\n• **Geometry problems**\n\nTry asking a specific math question!"
+                    },
+                    physics: {
+                        patterns: [
+                            {
+                                regex: /newton'?s?\s+(?:laws?|law\s+of\s+motion)/i,
+                                response: "## Newton's Three Laws of Motion\n\n**First Law (Inertia):**\nAn object at rest stays at rest, and an object in motion stays in motion at constant velocity, unless acted upon by an external force.\n\n**Second Law (F=ma):**\nThe acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass.\n*Formula: F = ma*\n\n**Third Law (Action-Reaction):**\nFor every action, there is an equal and opposite reaction.\n\n*Example: When you walk, you push backward on the ground, and the ground pushes forward on you.*"
+                            },
+                            {
+                                regex: /(?:kinetic|potential)\s+energy/i,
+                                response: "## Types of Energy\n\n**Kinetic Energy (KE):**\n• Energy of motion\n• Formula: `KE = ½mv²`\n• Where m = mass, v = velocity\n\n**Potential Energy (PE):**\n• Stored energy due to position\n• Gravitational PE: `PE = mgh`\n• Where m = mass, g = gravity, h = height\n\n**Energy Conservation:**\nTotal energy in a closed system remains constant - energy can only be transformed from one form to another."
+                            },
+                            {
+                                regex: /(?:what\s+is\s+)?(?:quantum|quantum\s+physics)/i,
+                                response: "## Quantum Physics\n\nQuantum physics studies matter and energy at the smallest scales (atoms and subatomic particles).\n\n**Key Concepts:**\n• **Wave-particle duality**: Light and matter exhibit both wave and particle properties\n• **Quantum superposition**: Particles can exist in multiple states simultaneously\n• **Uncertainty principle**: Cannot precisely know both position and momentum\n• **Quantum entanglement**: Particles can be mysteriously connected across vast distances\n\n*It's the foundation for modern technology like lasers, computers, and MRI machines.*"
+                            }
+                        ],
+                        default: "I can explain physics concepts like:\n\n• **Mechanics**: Newton's laws, motion, forces\n• **Energy**: Kinetic, potential, conservation\n• **Waves**: Sound, light, electromagnetic radiation\n• **Quantum Physics**: Basic principles and phenomena\n• **Thermodynamics**: Heat, temperature, entropy\n\nAsk me about a specific physics topic!"
+                    },
+                    chemistry: {
+                        patterns: [
+                            {
+                                regex: /periodic\s+table/i,
+                                response: "## The Periodic Table\n\nThe periodic table organizes all known chemical elements by:\n\n**Structure:**\n• **Rows (Periods)**: Elements with same number of electron shells\n• **Columns (Groups)**: Elements with similar chemical properties\n\n**Key Groups:**\n• **Group 1**: Alkali metals (very reactive)\n• **Group 17**: Halogens (highly reactive non-metals)\n• **Group 18**: Noble gases (chemically inert)\n\n**Trends:**\n• Atomic size decreases across periods\n• Reactivity varies predictably by group"
+                            },
+                            {
+                                regex: /(?:what\s+is\s+)?photosynthesis/i,
+                                response: "## Photosynthesis\n\nThe process by which plants convert sunlight into chemical energy.\n\n**Chemical Equation:**\n`6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂`\n\n**Process:**\n1. **Light absorption**: Chlorophyll captures sunlight\n2. **Water splitting**: H₂O is broken down, releasing O₂\n3. **CO₂ fixation**: Carbon dioxide is converted to glucose\n4. **Energy storage**: Glucose stores chemical energy\n\n**Importance:**\n• Produces oxygen for all life\n• Forms base of food chains\n• Removes CO₂ from atmosphere"
+                            }
+                        ],
+                        default: "I can help with chemistry topics:\n\n• **Periodic Table**: Elements, groups, trends\n• **Chemical Reactions**: Balancing equations, types\n• **Organic Chemistry**: Carbon compounds, functional groups\n• **Biochemistry**: Photosynthesis, cellular respiration\n• **Atomic Structure**: Electrons, protons, neutrons\n\nWhat chemistry concept would you like to explore?"
+                    },
+                    biology: {
+                        patterns: [
+                            {
+                                regex: /(?:what\s+is\s+)?photosynthesis/i,
+                                response: "## Photosynthesis 🌱\n\nThe process by which plants make their own food using sunlight.\n\n**Equation:**\n`6CO₂ + 6H₂O + sunlight → C₆H₁₂O₆ + 6O₂`\n\n**Two Stages:**\n\n**1. Light Reactions (in chloroplasts):**\n• Chlorophyll absorbs sunlight\n• Water molecules split, releasing oxygen\n• Energy captured in ATP and NADPH\n\n**2. Calvin Cycle (Dark Reactions):**\n• CO₂ is fixed into organic molecules\n• Uses ATP and NADPH from light reactions\n• Produces glucose\n\n**Importance:**\n• Provides oxygen for all aerobic life\n• Base of all food chains\n• Removes CO₂ from atmosphere"
+                            },
+                            {
+                                regex: /(?:cell|cellular)\s+(?:division|mitosis|meiosis)/i,
+                                response: "## Cell Division\n\n**Mitosis** (Body cells):\n• Produces 2 identical diploid cells\n• For growth and repair\n• Phases: Prophase → Metaphase → Anaphase → Telophase\n\n**Meiosis** (Sex cells):\n• Produces 4 genetically different haploid gametes\n• For sexual reproduction\n• Two divisions: Meiosis I and II\n• Creates genetic diversity through crossing over\n\n**Key Differences:**\n• Mitosis: 2 identical cells\n• Meiosis: 4 different cells (half chromosomes)"
+                            },
+                            {
+                                regex: /(?:dna|genetic|heredity)/i,
+                                response: "## DNA and Genetics 🧬\n\n**DNA Structure:**\n• Double helix made of nucleotides\n• Four bases: A, T, G, C\n• A pairs with T, G pairs with C\n\n**Genetic Information:**\n• Genes are DNA segments coding for traits\n• Located on chromosomes\n• Humans have 23 pairs of chromosomes\n\n**Inheritance:**\n• Traits passed from parents to offspring\n• Dominant vs recessive alleles\n• Mendel's laws of inheritance\n\n**Central Dogma:**\nDNA → RNA → Proteins"
+                            }
+                        ],
+                        default: "I can explain biology concepts:\n\n• **Cell Biology**: Structure, division, organelles\n• **Genetics**: DNA, inheritance, mutations\n• **Evolution**: Natural selection, adaptation\n• **Ecology**: Ecosystems, food chains, cycles\n• **Human Biology**: Systems, physiology\n\nWhat biological process interests you?"
+                    },
+                    hindi: {
+                        patterns: [
+                            {
+                                regex: /व्याकरण\s*के\s*नियम/i,
+                                response: "## हिंदी व्याकरण के मुख्य नियम 📚\n\n**शब्द भेद:**\n• **संज्ञा**: व्यक्ति, वस्तु, स्थान के नाम (राम, पुस्तक, दिल्ली)\n• **सर्वनाम**: संज्ञा के स्थान पर प्रयुक्त (मैं, तुम, वह)\n• **विशेषण**: संज्ञा की विशेषता (अच्छा, बड़ा, लाल)\n• **क्रिया**: कार्य या अवस्था (पढ़ना, जाना, होना)\n\n**वाक्य संरचना:**\nकर्ता + कर्म + क्रिया (Subject + Object + Verb)\n*उदाहरण: राम किताब पढ़ता है*\n\n**लिंग**: पुल्लिंग और स्त्रीलिंग\n**वचन**: एकवचन और बहुवचन"
+                            },
+                            {
+                                regex: /काल\s*(?:क्या\s*है|किसे\s*कहते\s*हैं)/i,
+                                response: "## हिंदी में काल (टेंस) ⏰\n\n**तीन मुख्य काल:**\n\n**1. वर्तमान काल (Present Tense):**\n• अभी हो रहा कार्य\n• *उदाहरण: मैं पढ़ता हूँ, वह जा रहा है*\n\n**2. भूतकाल (Past Tense):**\n• बीते समय में हुआ कार्य\n• *उदाहरण: मैंने खाना खाया, वह गया था*\n\n**3. भविष्यत काल (Future Tense):**\n• आने वाले समय का कार्य\n• *उदाहरण: मैं कल जाऊंगा, वह पढ़ेगा*\n\n**प्रत्येक काल के तीन भेद:**\n• सामान्य, अपूर्ण, पूर्ण"
+                            },
+                            {
+                                regex: /संधि\s*(?:क्या\s*है|के\s*नियम)/i,
+                                response: "## संधि के नियम 🔗\n\n**संधि का अर्थ:** दो वर्णों के मेल से होने वाला विकार\n\n**मुख्य प्रकार:**\n\n**1. स्वर संधि:**\n• अ + अ = आ (राम + अवतार = रामावतार)\n• इ + इ = ई (गिरि + इंद्र = गिरींद्र)\n\n**2. व्यंजन संधि:**\n• त + श = च्छ (उत + शाह = उच्छाह)\n• द + ग = द्ग (तद + गत = तद्गत)\n\n**3. विसर्ग संधि:**\n• अः + अ = ओ (मनः + अनुकूल = मनोनुकूल)\n\n**नियम:** संधि करते समय उच्चारण में सुविधा का ध्यान रखा जाता है।"
+                            }
+                        ],
+                        default: "मैं हिंदी व्याकरण में आपकी सहायता कर सकता हूँ:\n\n• **व्याकरण**: संज्ञा, सर्वनाम, क्रिया, विशेषण\n• **काल**: वर्तमान, भूत, भविष्य\n• **संधि**: स्वर, व्यंजन, विसर्ग संधि\n• **छंद**: दोहा, चौपाई, सोरठा\n• **अलंकार**: उपमा, रूपक, अनुप्रास\n\nकृपया अपना प्रश्न पूछें!"
+                    },
+                    general: {
+                        patterns: [
+                            {
+                                regex: /(?:what\s+is\s+)?artificial\s+intelligence/i,
+                                response: "## Artificial Intelligence (AI) 🤖\n\nAI is the simulation of human intelligence in machines.\n\n**Types of AI:**\n• **Narrow AI**: Specialized for specific tasks (Siri, chess computers)\n• **General AI**: Human-level intelligence (theoretical)\n• **Super AI**: Beyond human intelligence (hypothetical)\n\n**Applications:**\n• **Machine Learning**: Pattern recognition, predictions\n• **Natural Language Processing**: Language understanding\n• **Computer Vision**: Image and video analysis\n• **Robotics**: Autonomous systems\n\n**Current Examples:**\n• Virtual assistants, recommendation systems, autonomous vehicles, medical diagnosis"
+                            },
+                            {
+                                regex: /(?:climate\s+change|global\s+warming)/i,
+                                response: "## Climate Change 🌍\n\n**Definition:** Long-term changes in global temperature and weather patterns.\n\n**Main Causes:**\n• **Greenhouse gases**: CO₂, methane, nitrous oxide\n• **Human activities**: Burning fossil fuels, deforestation\n• **Industrial processes**: Manufacturing, transportation\n\n**Effects:**\n• Rising global temperatures\n• Sea level rise\n• Extreme weather events\n• Ecosystem disruption\n\n**Solutions:**\n• Renewable energy (solar, wind)\n• Energy efficiency\n• Sustainable transportation\n• Reforestation"
+                            }
+                        ],
+                        default: "I can help with general knowledge topics:\n\n• **Science & Technology**: AI, space, innovations\n• **History**: World events, civilizations\n• **Geography**: Countries, capitals, features\n• **Current Affairs**: Climate change, global issues\n• **Literature**: Famous works, authors\n\nWhat would you like to learn about?"
+                    }
+                };
+                
+                const subjectKB = knowledgeBase[this.currentSubject] || knowledgeBase.general;
+                
+                // Check for pattern matches
+                for (const pattern of subjectKB.patterns) {
+                    const match = question.match(pattern.regex);
+                    if (match) {
+                        return typeof pattern.response === 'function' ? pattern.response(match) : pattern.response;
+                    }
+                }
+                
+                // Fallback to general search
+                return this.generateFallbackAnswer(question);
+            }
+            
+            generateImageAnswer(question) {
+                const responses = [
+                    "I can see you've uploaded an image! 🖼️\n\nWhile I can't actually analyze images in this demo version, I can help with:\n\n• **Text-based questions** about the image\n• **Math problems** if you describe them\n• **Translation requests** if you type the text\n• **General questions** about image content\n\nTry describing what's in the image, and I'll do my best to help!",
+                    "Image uploaded successfully! 📸\n\nFor the full image analysis experience, this feature would typically:\n\n• **Read text** from images (OCR)\n• **Solve math problems** shown in photos\n• **Identify objects** and scenes\n• **Translate text** in different languages\n• **Explain diagrams** and charts\n\nPlease describe what you'd like help with regarding this image!"
+                ];
+                
+                return responses[Math.floor(Math.random() * responses.length)];
+            }
+            
+            solveMathEquation(equation) {
+                // Handle quadratic equations
+                if (equation.match(/x[²2]\s*[\+\-]\s*\d*x?\s*[\+\-]\s*\d+/)) {
+                    if (equation.includes('x² + 5x + 6') || equation.includes('x^2 + 5x + 6')) {
+                        return "## Solving Quadratic Equation: x² + 5x + 6 = 0\n\n**Method 1: Factoring**\n1. Find two numbers that multiply to 6 and add to 5\n2. Those numbers are 2 and 3\n3. Factor: (x + 2)(x + 3) = 0\n4. Solutions: x = -2 or x = -3\n\n**Method 2: Quadratic Formula**\n`x = (-b ± √(b² - 4ac)) / 2a`\nWhere a=1, b=5, c=6\n\n**Verification:**\n• x = -2: (-2)² + 5(-2) + 6 = 4 - 10 + 6 = 0 ✓\n• x = -3: (-3)² + 5(-3) + 6 = 9 - 15 + 6 = 0 ✓";
+                    }
+                }
+                
+                // Handle linear equations
+                if (equation.match(/\d*x\s*[\+\-]\s*\d+/)) {
+                    return "## Linear Equation Solution\n\nFor equations of the form ax + b = 0:\n\n**Steps:**\n1. Move constant to right side\n2. Divide by coefficient of x\n\n**General form:** x = -b/a\n\n*Example: 2x + 6 = 0*\n• 2x = -6\n• x = -3\n\nPlease provide the specific equation for a detailed solution!";
+                }
+                
+                return "I can solve various equations:\n\n• **Linear**: 2x + 5 = 0\n• **Quadratic**: x² + 5x + 6 = 0\n• **Systems**: Multiple equations\n\nPlease provide the complete equation for a step-by-step solution!";
+            }
+            
+            calculateArea(shape, params) {
+                const formulas = {
+                    circle: {
+                        formula: "π × r²",
+                        example: "For radius = 5: π × 5² = 25π ≈ 78.54 square units"
+                    },
+                    triangle: {
+                        formula: "(base × height) / 2",
+                        example: "For base = 6, height = 8: (6 × 8) / 2 = 24 square units"
+                    },
+                    rectangle: {
+                        formula: "length × width",
+                        example: "For length = 8, width = 5: 8 × 5 = 40 square units"
+                    },
+                    square: {
+                        formula: "side²",
+                        example: "For side = 6: 6² = 36 square units"
+                    }
+                };
+                
+                const shapeInfo = formulas[shape];
+                if (!shapeInfo) return "Please specify a valid shape (circle, triangle, rectangle, square).";
+                
+                let result = `## Area of ${shape.charAt(0).toUpperCase() + shape.slice(1)}\n\n`;
+                result += `**Formula:** ${shapeInfo.formula}\n\n`;
+                
+                // Try to extract numbers from params
+                if (params) {
+                    const numbers = params.match(/\d+/g);
+                    if (numbers && shape === 'circle') {
+                        const radius = parseInt(numbers[0]);
+                        const area = Math.PI * radius * radius;
+                        result += `**Your calculation:**\nRadius = ${radius}\nArea = π × ${radius}² = ${area.toFixed(2)} square units`;
+                    } else if (numbers && numbers.length >= 2 && (shape === 'rectangle' || shape === 'triangle')) {
+                        const a = parseInt(numbers[0]);
+                        const b = parseInt(numbers[1]);
+                        const area = shape === 'triangle' ? (a * b) / 2 : a * b;
+                        result += `**Your calculation:**\n${shape === 'triangle' ? 'Base' : 'Length'} = ${a}, ${shape === 'triangle' ? 'Height' : 'Width'} = ${b}\nArea = ${area} square units`;
+                    } else if (numbers && shape === 'square') {
+                        const side = parseInt(numbers[0]);
+                        const area = side * side;
+                        result += `**Your calculation:**\nSide = ${side}\nArea = ${side}² = ${area} square units`;
+                    }
+                }
+                
+                result += `\n\n**Example:** ${shapeInfo.example}`;
+                return result;
+            }
+            
+            calculateDerivative(expression) {
+                const derivatives = {
+                    'x²': '2x',
+                    'x^2': '2x',
+                    'x³': '3x²',
+                    'x^3': '3x²',
+                    'x': '1',
+                    'sin(x)': 'cos(x)',
+                    'cos(x)': '-sin(x)',
+                    'e^x': 'e^x',
+                    'ln(x)': '1/x'
+                };
+                
+                const expr = expression.trim().toLowerCase();
+                if (derivatives[expr]) {
+                    return `## Derivative Calculation\n\n**Function:** f(x) = ${expression}\n**Derivative:** f'(x) = ${derivatives[expr]}\n\n**Common Derivative Rules:**\n• d/dx(xⁿ) = nxⁿ⁻¹\n• d/dx(sin x) = cos x\n• d/dx(cos x) = -sin x\n• d/dx(eˣ) = eˣ\n• d/dx(ln x) = 1/x`;
+                }
+                
+                return "## Derivative Rules\n\n**Power Rule:** d/dx(xⁿ) = nxⁿ⁻¹\n**Examples:**\n• d/dx(x²) = 2x\n• d/dx(x³) = 3x²\n\n**Trigonometric:**\n• d/dx(sin x) = cos x\n• d/dx(cos x) = -sin x\n\n**Exponential:**\n• d/dx(eˣ) = eˣ\n• d/dx(ln x) = 1/x\n\nProvide a specific function for detailed calculation!";
+            }
+            
+            generateFallbackAnswer(question) {
+                const fallbacks = [
+                    `I understand you're asking about "${question.substring(0, 50)}${question.length > 50 ? '...' : ''}"\n\nWhile I don't have a specific answer for this question, I can help with:\n\n• **Math problems** and equations\n• **Science concepts** (Physics, Chemistry, Biology)\n• **General knowledge** topics\n• **Hindi grammar** and language\n\nTry rephrasing your question or ask about a specific topic I can help with!`,
+                    
+                    `That's an interesting question! 🤔\n\nI'm designed to help with educational topics like:\n\n• **Mathematics**: Algebra, geometry, calculus\n• **Sciences**: Physics, chemistry, biology concepts\n• **Language**: Hindi grammar and literature\n• **General Knowledge**: History, geography, current affairs\n\nCould you ask something more specific in these areas?`,
+                    
+                    `I'd love to help you with that! However, I work best with questions about:\n\n• **Academic subjects** (Math, Science, Hindi)\n• **Problem-solving** (equations, calculations)\n• **Concept explanations** (how things work)\n• **Educational topics** (learning materials)\n\nTry asking something like "Explain photosynthesis" or "Solve x² + 3x + 2 = 0"`
+                ];
+                
+                return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+            }
+            
+            showLoading() {
+                const loadingMessages = [
+                    "Analyzing your question...",
+                    "Searching knowledge base...",
+                    "Processing information...",
+                    "Generating response...",
+                    "Almost ready..."
+                ];
+                
+                let messageIndex = 0;
+                const loadingContainer = document.createElement('div');
+                loadingContainer.className = 'loading-container';
+                loadingContainer.innerHTML = `
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">${loadingMessages[0]}</div>
+                    <div class="rate-limit-warning">
+                        Requests remaining: ${this.rateLimit.remaining}
+                        ${this.rateLimit.resetTime ? `(Resets at ${new Date(this.rateLimit.resetTime).toLocaleTimeString()})` : ''}
+                    </div>
+                `;
+                
+                document.getElementById('answerSection').innerHTML = '';
+                document.getElementById('answerSection').appendChild(loadingContainer);
+                
+                // Cycle through loading messages
+                const messageInterval = setInterval(() => {
+                    messageIndex = (messageIndex + 1) % loadingMessages.length;
+                    const textElement = loadingContainer.querySelector('.loading-text');
+                    if (textElement) {
+                        textElement.textContent = loadingMessages[messageIndex];
+                    }
+                }, 500);
+                
+                // Clear interval after 3 seconds
+                setTimeout(() => clearInterval(messageInterval), 3000);
+            }
+            
+            showAnswer(answer) {
+                const answerCard = document.createElement('div');
+                answerCard.className = 'answer-card';
+                answerCard.style.position = 'relative';
+                
+                answerCard.innerHTML = `
+                    <div class="answer-header">
+                        <div class="ai-avatar">AI</div>
+                        <div class="answer-title">Solution</div>
+                    </div>
+                    <div class="answer-content">${this.formatAnswer(answer)}</div>
+                    <button class="copy-button" onclick="this.copyAnswer('${answer.replace(/'/g, "\\'")}')">📋 Copy</button>
+                `;
+                
+                document.getElementById('answerSection').innerHTML = '';
+                document.getElementById('answerSection').appendChild(answerCard);
+                
+                // Add copy functionality
+                const copyButton = answerCard.querySelector('.copy-button');
+                copyButton.addEventListener('click', () => {
+                    navigator.clipboard.writeText(answer).then(() => {
+                        copyButton.textContent = '✅ Copied!';
+                        setTimeout(() => {
+                            copyButton.textContent = '📋 Copy';
+                        }, 2000);
+                    });
+                });
+                
+                // Add rate limit info
+                const rateLimitInfo = document.createElement('div');
+                rateLimitInfo.className = 'rate-limit-warning';
+                rateLimitInfo.innerHTML = `
+                    Requests remaining: ${this.rateLimit.remaining}
+                    ${this.rateLimit.resetTime ? `(Resets at ${new Date(this.rateLimit.resetTime).toLocaleTimeString()})` : ''}
+                `;
+                document.getElementById('answerSection').appendChild(rateLimitInfo);
+                
+                // Scroll to answer
+                answerCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            
+            showError(message) {
+                const errorCard = document.createElement('div');
+                errorCard.className = 'error-card';
+                errorCard.innerHTML = `
+                    <div class="error-icon">⚠️</div>
+                    <div class="error-text">${message}</div>
+                `;
+                
+                document.getElementById('answerSection').innerHTML = '';
+                document.getElementById('answerSection').appendChild(errorCard);
+                
+                if (this.rateLimit.remaining <= 0) {
+                    const rateLimitInfo = document.createElement('div');
+                    rateLimitInfo.className = 'rate-limit-warning';
+                    rateLimitInfo.textContent = "You've reached the request limit. Please try again later.";
+                    document.getElementById('answerSection').appendChild(rateLimitInfo);
+                }
+            }
+            
+            formatAnswer(answer) {
+                return answer
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/`(.*?)`/g, '<code>$1</code>')
+                    .replace(/## (.*?)$/gm, '<h3>$1</h3>')
+                    .replace(/• /g, '<li>')
+                    .replace(/\n\n/g, '</p><p>')
+                    .replace(/\n/g, '<br>')
+                    .replace(/^(.*)/, '<p>$1')
+                    .replace(/(.*?)$/, '$1</p>')
+                    .replace(/<li>/g, '</p><ul><li>')
+                    .replace(/<li>(.*?)<br>/g, '<li>$1</li>')
+                    .replace(/<\/p><ul>/g, '<ul>')
+                    .replace(/<\/li><p>/g, '</ul><p>');
+            }
+            
+            addToHistory(question, answer, hasImage) {
+                const historyItem = {
+                    id: Date.now(),
+                    question: question.substring(0, 100),
+                    answer: answer.substring(0, 200),
+                    subject: this.currentSubject,
+                    hasImage: hasImage,
+                    timestamp: new Date().toLocaleString()
+                };
+                
+                this.history.unshift(historyItem);
+                if (this.history.length > 10) {
+                    this.history = this.history.slice(0, 10);
+                }
+                
+                localStorage.setItem('questionHistory', JSON.stringify(this.history));
+                this.loadHistory();
+            }
+            
+            loadHistory() {
+                const historySection = document.getElementById('historySection');
+                const historyContainer = document.getElementById('historyContainer');
+                
+                if (this.history.length === 0) {
+                    historySection.style.display = 'none';
+                    return;
+                }
+                
+                historySection.style.display = 'block';
+                historyContainer.innerHTML = this.history.map(item => `
+                    <div class="history-item" data-id="${item.id}">
+                        <div class="history-question">
+                            ${item.hasImage ? '🖼️ ' : ''}${item.question}${item.question.length >= 100 ? '...' : ''}
+                        </div>
+                        <div class="history-answer">${item.answer.replace(/<[^>]*>/g, '')}${item.answer.length >= 200 ? '...' : ''}</div>
+                        <div class="history-meta">
+                            <span>${this.getSubjectName(item.subject)}</span>
+                            <span>${item.timestamp}</span>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Add click handlers for history items
+                document.querySelectorAll('.history-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const id = parseInt(item.dataset.id);
+                        const historyItem = this.history.find(h => h.id === id);
+                        if (historyItem) {
+                            // Find the full answer from history
+                            const fullAnswer = this.history.find(h => h.id === id).answer;
+                            this.showAnswer(fullAnswer);
+                        }
+                    });
+                });
+            }
+            
+            clearHistory() {
+                if (confirm('Are you sure you want to clear all history?')) {
+                    this.history = [];
+                    localStorage.removeItem('questionHistory');
+                    this.loadHistory();
+                }
+            }
+            
+            getSubjectName(subject) {
+                const names = {
+                    general: '📚 General',
+                    math: '🔢 Math',
+                    physics: '⚛️ Physics',
+                    chemistry: '🧪 Chemistry',
+                    biology: '🧬 Biology',
+                    hindi: '🇮🇳 Hindi'
+                };
+                return names[subject] || '📚 General';
+            }
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new QuestionAI();
+        });
+        
+        // Add some global utilities
+        window.QuestionAI = QuestionAI;
+        
+        // Error handling for the entire app
+        window.addEventListener('error', (e) => {
+            console.error('Application error:', e.error);
+        });
+        
+        // Service worker registration for offline support (optional)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Uncomment to enable service worker
+                // navigator.serviceWorker.register('/sw.js');
+            });
+        }
+    </script>
+</body>
+</html>
